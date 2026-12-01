@@ -42,6 +42,9 @@ AZombieSurvivalFYPCharacter::AZombieSurvivalFYPCharacter()
 	// Configure character movement
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 	GetCharacterMovement()->AirControl = 0.5f;
+	
+	//Initialise the player's default walking speed
+	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
 }
 
 void AZombieSurvivalFYPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -53,6 +56,19 @@ void AZombieSurvivalFYPCharacter::SetupPlayerInputComponent(UInputComponent* Pla
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &AZombieSurvivalFYPCharacter::DoJumpStart);
 		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &AZombieSurvivalFYPCharacter::DoJumpEnd);
 
+		// Sprinting
+		if (SprintAction)
+		{
+			//Begin sprinting when the sprint key is pressed
+			EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Started, this, &AZombieSurvivalFYPCharacter::StartSprinting);
+
+			//Stop sprinting when the sprint key is released
+			EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Completed, this, &AZombieSurvivalFYPCharacter::StopSprinting);
+
+			//Stop sprinting if the input action is cancelled
+			EnhancedInputComponent->BindAction(SprintAction, ETriggerEvent::Canceled, this, &AZombieSurvivalFYPCharacter::StopSprinting);
+		}
+		
 		// Moving
 		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AZombieSurvivalFYPCharacter::MoveInput);
 
@@ -117,4 +133,20 @@ void AZombieSurvivalFYPCharacter::DoJumpEnd()
 {
 	// pass StopJumping to the character
 	StopJumping();
+}
+
+//Increases player movement speed and activates the sprinting state
+void AZombieSurvivalFYPCharacter::StartSprinting()
+{
+	bIsSprinting = true;
+
+	GetCharacterMovement()->MaxWalkSpeed = SprintSpeed;
+}
+
+//Restores normal walking speed and deactivates the sprinting state
+void AZombieSurvivalFYPCharacter::StopSprinting()
+{
+	bIsSprinting = false;
+
+	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
 }

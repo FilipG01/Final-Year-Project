@@ -49,6 +49,27 @@ protected:
 	UPROPERTY(EditAnywhere, Category ="Input")
 	class UInputAction* MouseLookAction;
 	
+	//Input action used to start and stop sprinting
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* SprintAction;
+
+	//Default movement speed in centimetres per second
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement|Sprinting")
+	float WalkSpeed = 400.0f;
+
+	//Increased movement speed while sprinting
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement|Sprinting")
+	float SprintSpeed = 650.0f;
+
+	//Tracks whether the player is currently sprinting
+	UPROPERTY(BlueprintReadOnly, Category = "Movement|Sprinting")
+	bool bIsSprinting = false;
+
+	//Initiates sprinting by increasing movement speed
+	void StartSprinting();
+
+	//Stops sprinting and restores normal movement speed
+	void StopSprinting();
 public:
 	AZombieSurvivalFYPCharacter();
 
