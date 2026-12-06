@@ -5,15 +5,15 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Weapons/WeaponBase.h"
+#include "WeaponBase.h"
 #include "SMGBase.generated.h"
 
-/**
- * 
- */
-UCLASS()
+UCLASS(Abstract, Blueprintable)
 class ZOMBIESURVIVALFYP_API ASMGBase : public AWeaponBase
 {
 	GENERATED_BODY()
-	
+
+public:
+
+	ASMGBase();
 };
