@@ -16,7 +16,7 @@ struct FInputActionValue;
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
 /**
- *  A basic first person character
+ *  The player character attributes
  */
 UCLASS(abstract)
 class AZombieSurvivalFYPCharacter : public ACharacter
@@ -32,6 +32,12 @@ class AZombieSurvivalFYPCharacter : public ACharacter
 	UCameraComponent* FirstPersonCameraComponent;
 
 protected:
+	
+	// Initialises gameplay attributes when the character spawns.
+	virtual void BeginPlay() override;
+
+	// Updates continuous player gameplay systems.
+	virtual void Tick(float DeltaTime) override;
 
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, Category ="Input")
@@ -70,6 +76,41 @@ protected:
 
 	//Stops sprinting and restores normal movement speed
 	void StopSprinting();
+	
+	// Maximum stamina available to the player.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement|Stamina")
+	float MaxStamina = 100.0f;
+
+	// Current stamina remaining.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Movement|Stamina")
+	float CurrentStamina = 100.0f;
+
+	// Amount of stamina consumed per second while sprinting.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement|Stamina")
+	float StaminaDrainRate = 20.0f;
+
+	// Amount of stamina recovered per second.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement|Stamina")
+	float StaminaRegenRate = 15.0f;
+
+	// Delay before stamina begins regenerating.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement|Stamina")
+	float StaminaRegenDelay = 1.5f;
+
+	// Minimum stamina required to recover from exhaustion.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement|Stamina")
+	float StaminaRecoveryThreshold = 20.0f;
+
+	// Tracks whether the player has exhausted their stamina.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Movement|Stamina")
+	bool bIsExhausted = false;
+
+	// Tracks elapsed time since stamina was last consumed.
+	float TimeSinceStaminaDrain = 0.0f;
+
+	// Updates stamina consumption and regeneration.
+	void UpdateStamina(float DeltaTime);
+	
 public:
 	AZombieSurvivalFYPCharacter();
 

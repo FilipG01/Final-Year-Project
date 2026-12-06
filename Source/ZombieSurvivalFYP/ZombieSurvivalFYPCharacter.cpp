@@ -45,6 +45,9 @@ AZombieSurvivalFYPCharacter::AZombieSurvivalFYPCharacter()
 	
 	//Initialise the player's default walking speed
 	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+	
+	// Enable per-frame character updates.
+	PrimaryActorTick.bCanEverTick = true;
 }
 
 void AZombieSurvivalFYPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -138,6 +141,12 @@ void AZombieSurvivalFYPCharacter::DoJumpEnd()
 //Increases player movement speed and activates the sprinting state
 void AZombieSurvivalFYPCharacter::StartSprinting()
 {
+	// Prevent sprinting when the player is exhausted or has no stamina remaining.
+	if (bIsExhausted || CurrentStamina <= 0.0f)
+	{
+		return;
+	}
+
 	bIsSprinting = true;
 
 	GetCharacterMovement()->MaxWalkSpeed = SprintSpeed;
@@ -149,4 +158,74 @@ void AZombieSurvivalFYPCharacter::StopSprinting()
 	bIsSprinting = false;
 
 	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+}
+
+void AZombieSurvivalFYPCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Initialise stamina using the configured maximum.
+	CurrentStamina = MaxStamina;
+
+	// Apply the configured walking speed.
+	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+}
+
+void AZombieSurvivalFYPCharacter::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	// Update the player's stamina every frame.
+	UpdateStamina(DeltaTime);
+}
+
+void AZombieSurvivalFYPCharacter::UpdateStamina(float DeltaTime)
+{
+	// Determine whether the player is moving horizontally.
+	const bool bIsMoving = GetVelocity().SizeSquared2D() > 1.0f;
+
+	// Consume stamina while sprinting and moving.
+	if (bIsSprinting && bIsMoving)
+	{
+		CurrentStamina -= StaminaDrainRate * DeltaTime;
+
+		// Prevent stamina from falling below zero.
+		CurrentStamina = FMath::Clamp(
+			CurrentStamina, 0.0f, MaxStamina
+		);
+
+		// Reset the regeneration delay.
+		TimeSinceStaminaDrain = 0.0f;
+
+		// Force the player to stop sprinting when exhausted.
+		if (CurrentStamina <= 0.0f)
+		{
+			bIsExhausted = true;
+
+			StopSprinting();
+		}
+	}
+	else
+	{
+		// Track the time since stamina was last consumed.
+		TimeSinceStaminaDrain += DeltaTime;
+
+		// Regenerate stamina after the configured delay.
+		if (TimeSinceStaminaDrain >= StaminaRegenDelay)
+		{
+			CurrentStamina += StaminaRegenRate * DeltaTime;
+
+			// Prevent stamina from exceeding its maximum.
+			CurrentStamina = FMath::Clamp(
+				CurrentStamina, 0.0f, MaxStamina
+			);
+		}
+
+		// Remove exhaustion once sufficient stamina has recovered.
+		if (bIsExhausted &&
+			CurrentStamina >= StaminaRecoveryThreshold)
+		{
+			bIsExhausted = false;
+		}
+	}
 }
