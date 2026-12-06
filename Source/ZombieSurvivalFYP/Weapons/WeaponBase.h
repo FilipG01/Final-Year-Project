@@ -11,6 +11,7 @@
 class USkeletalMeshComponent;
 class USceneComponent;
 class USoundBase;
+class ACharacter;
 
 UCLASS(Abstract, Blueprintable)
 class ZOMBIESURVIVALFYP_API AWeaponBase : public AActor
@@ -20,6 +21,15 @@ class ZOMBIESURVIVALFYP_API AWeaponBase : public AActor
 public:
 
     AWeaponBase();
+    
+    // Attaches the weapon to the character's skeletal mesh.
+    bool EquipWeapon(ACharacter* NewOwner,
+                     USkeletalMeshComponent* AttachMesh,
+                     FName SocketName);
+
+    // Returns whether the weapon is currently equipped.
+    UFUNCTION(BlueprintPure, Category = "Weapon")
+    bool IsEquipped() const;
 
 protected:
 

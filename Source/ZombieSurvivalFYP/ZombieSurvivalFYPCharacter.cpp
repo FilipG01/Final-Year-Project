@@ -9,6 +9,8 @@
 #include "InputActionValue.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "ZombieSurvivalFYP.h"
+#include "Weapons/WeaponBase.h"
+#include "Engine/World.h"
 
 AZombieSurvivalFYPCharacter::AZombieSurvivalFYPCharacter()
 {
@@ -106,6 +108,11 @@ void AZombieSurvivalFYPCharacter::LookInput(const FInputActionValue& Value)
 
 }
 
+AWeaponBase* AZombieSurvivalFYPCharacter::GetEquippedWeapon() const
+{
+	return EquippedWeapon;
+}
+
 void AZombieSurvivalFYPCharacter::DoAim(float Yaw, float Pitch)
 {
 	if (GetController())
@@ -169,6 +176,9 @@ void AZombieSurvivalFYPCharacter::BeginPlay()
 
 	// Apply the configured walking speed.
 	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+	
+	// Give the player their default starting weapon.
+	EquipDefaultWeapon();
 }
 
 void AZombieSurvivalFYPCharacter::Tick(float DeltaTime)
@@ -229,3 +239,79 @@ void AZombieSurvivalFYPCharacter::UpdateStamina(float DeltaTime)
 		}
 	}
 }
+	
+void AZombieSurvivalFYPCharacter::EquipDefaultWeapon()
+{
+	// Prevent spawning another weapon if one is already equipped.
+	if (IsValid(EquippedWeapon))
+	{
+		return;
+	}
+
+	// Ensure a default weapon class has been assigned.
+	if (!DefaultWeaponClass)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("No default weapon assigned."));
+		return;
+	}
+
+	// Configure the weapon's ownership and spawning behavioir.
+	FActorSpawnParameters SpawnParameters;
+
+	SpawnParameters.Owner = this;
+	SpawnParameters.Instigator = this;
+	SpawnParameters.SpawnCollisionHandlingOverride =
+		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	// Spawn an instance of the configured default weapon.
+	AWeaponBase* SpawnedWeapon = GetWorld()->SpawnActor<AWeaponBase>(
+		DefaultWeaponClass,
+		GetActorLocation(),
+		GetActorRotation(),
+		SpawnParameters
+	);
+
+	// Ensure the weapon was successfully spawned.
+	if (!IsValid(SpawnedWeapon))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Failed to spawn default weapon."));
+		return;
+	}
+
+	// Attach the weapon to the player's first-person mesh.
+	if (SpawnedWeapon->EquipWeapon(
+		this,
+		GetFirstPersonMesh(),
+		WeaponSocketName))
+	{
+		EquippedWeapon = SpawnedWeapon;
+
+		UE_LOG(
+			LogTemp,
+			Log,
+			TEXT("Equipped weapon: %s"),
+			*EquippedWeapon->GetWeaponName().ToString()
+		);
+	}
+	else
+	{
+		// Remove the weapon if it could not be equipped.
+		SpawnedWeapon->Destroy();
+
+		UE_LOG(LogTemp, Warning, TEXT("Failed to equip default weapon."));
+	}
+}
+
+	// Removes the equipped weapon when the player character
+	// is destroyed or removed from the game.
+	void AZombieSurvivalFYPCharacter::EndPlay(
+		const EEndPlayReason::Type EndPlayReason)
+	{
+		if (IsValid(EquippedWeapon))
+		{
+			EquippedWeapon->Destroy();
+			EquippedWeapon = nullptr;
+		}
+
+		Super::EndPlay(EndPlayReason);
+	}

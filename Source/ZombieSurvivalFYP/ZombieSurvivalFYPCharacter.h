@@ -11,6 +11,7 @@ class UInputComponent;
 class USkeletalMeshComponent;
 class UCameraComponent;
 class UInputAction;
+class AWeaponBase;
 struct FInputActionValue;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
@@ -110,10 +111,31 @@ protected:
 
 	// Updates stamina consumption and regeneration.
 	void UpdateStamina(float DeltaTime);
-	
+
+	// Weapon automatically given to the player upon spawning.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapons")
+	TSubclassOf<AWeaponBase> DefaultWeaponClass;
+
+	// Reference to the player's currently equipped weapon.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapons")
+	AWeaponBase* EquippedWeapon = nullptr;
+
+	// Socket used to attach weapons to the first-person mesh.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapons")
+	FName WeaponSocketName = FName("HandGrip_R");
+
+	// Spawns and equips the player's default weapon.
+	void EquipDefaultWeapon();
+
+	// Cleans up the equipped weapon when the character is removed.
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 public:
 	AZombieSurvivalFYPCharacter();
-
+	
+	// Returns the player's currently equipped weapon.
+	UFUNCTION(BlueprintPure, Category = "Weapons")
+	AWeaponBase* GetEquippedWeapon() const;
+	
 protected:
 
 	/** Called from Input Actions for movement input */

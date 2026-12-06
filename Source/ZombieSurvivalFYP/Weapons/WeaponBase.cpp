@@ -5,6 +5,7 @@
 #include "WeaponBase.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SceneComponent.h"
+#include "GameFramework/Character.h"
 
 AWeaponBase::AWeaponBase()
 {
@@ -80,4 +81,41 @@ float AWeaponBase::GetFireInterval() const
 
 	// Convert rounds per minute into seconds between shots for easier balancing later.
 	return 60.0f / FireRate;
+}
+
+bool AWeaponBase::EquipWeapon(ACharacter* NewOwner,USkeletalMeshComponent* AttachMesh,FName SocketName)
+{
+	// Ensure the character, mesh and attachment socket are valid.
+	if (!IsValid(NewOwner) || !IsValid(AttachMesh))
+	{
+		return false;
+	}
+
+	if (!AttachMesh->DoesSocketExist(SocketName))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Weapon socket does not exist."));
+		return false;
+	}
+
+	// Assign ownership of the weapon to the character.
+	SetOwner(NewOwner);
+	SetInstigator(NewOwner);
+
+	// Disable physics and collision while the weapon is held.
+	WeaponMesh->SetSimulatePhysics(false);
+	WeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	// Attach the weapon to the specified socket.
+	bIsEquipped = AttachToComponent(
+		AttachMesh,
+		FAttachmentTransformRules::SnapToTargetNotIncludingScale,
+		SocketName
+	);
+
+	return bIsEquipped;
+}
+
+bool AWeaponBase::IsEquipped() const
+{
+	return bIsEquipped;
 }
