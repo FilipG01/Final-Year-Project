@@ -6,6 +6,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "TimerManager.h"
 #include "WeaponBase.generated.h"
 
 class USkeletalMeshComponent;
@@ -133,6 +134,18 @@ protected:
 
     // Checks whether the weapon is currently able to fire.
     bool CanFire() const;
+    
+    //Reloading
+    
+    // Timer used to manage the duration of a reload.
+    FTimerHandle ReloadTimerHandle;
+
+    // Checks whether the weapon can currently be reloaded.
+    bool CanReload() const;
+
+    // Transfers reserve ammunition into the magazine
+    // once the reload timer has completed.
+    virtual void FinishReload();
 
     // Init
 
@@ -161,4 +174,12 @@ public:
     // Attempts to fire the weapon using the player's viewing direction.
     // Returns true if a shot was successfully fired.
     virtual bool Fire(const FVector& TraceStart, const FVector& TraceDirection);
+    
+    // Attempts to begin reloading the weapon.
+    // Returns true if reloading successfully starts.
+    virtual bool Reload();
+
+    // Returns whether the weapon is currently reloading.
+    UFUNCTION(BlueprintPure, Category = "Weapon")
+    bool IsReloading() const;
 };

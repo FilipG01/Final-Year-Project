@@ -208,6 +208,100 @@ bool AWeaponBase::Fire(const FVector& TraceStart,
     return true;
 }
 
+bool AWeaponBase::CanReload() const
+{
+	// Prevent reloading if the weapon is not equipped or is alredy reloading.
+	if (!bIsEquipped || bIsReloading)
+	{
+		return false;
+	}
+
+	// Prevent reloading a full magazine.
+	if (CurrentAmmo >= MagazineCapacity)
+	{
+		return false;
+	}
+
+	// Prevent reloading without reserve ammunition.
+	if (CurrentReserveAmmo <= 0)
+	{
+		return false;
+	}
+
+	return true;
+}
+
+bool AWeaponBase::Reload()
+{
+	// Check whether reloading is permitted.
+	if (!CanReload() || !GetWorld())
+	{
+		return false;
+	}
+
+	// Set the weapon's reloading state.
+	bIsReloading = true;
+
+	UE_LOG(
+		LogTemp,
+		Log,
+		TEXT("%s started reloading."),
+		*WeaponName.ToString()
+	);
+
+	// Complete immediately if no reload duration is configured.
+	if (ReloadDuration <= 0.0f)
+	{
+		FinishReload();
+		return true;
+	}
+
+	// Complete the reload after the configured duration.
+	GetWorldTimerManager().SetTimer(ReloadTimerHandle, this,&AWeaponBase::FinishReload, ReloadDuration, false);
+
+	return true;
+}
+
+void AWeaponBase::FinishReload()
+{
+	// Ensure the weapon is currently reloading.
+	if (!bIsReloading)
+	{
+		return;
+	}
+
+	// Calculate how much ammunition is missing from the magazine.
+	const int32 AmmoNeeded =
+		FMath::Max(0, MagazineCapacity - CurrentAmmo);
+
+	// Determine how much ammunition can actually be transferred from the reserve.
+	const int32 AmmoToLoad =
+		FMath::Min(AmmoNeeded, CurrentReserveAmmo);
+
+	// Transfer ammunition into the magazine.
+	CurrentAmmo += AmmoToLoad;
+
+	// Remove transferred ammunition from the reserve.
+	CurrentReserveAmmo -= AmmoToLoad;
+
+	// Allow the weapon to fire again.
+	bIsReloading = false;
+
+	UE_LOG(
+		LogTemp,
+		Log,
+		TEXT("%s finished reloading. Ammo: %d / %d"),
+		*WeaponName.ToString(),
+		CurrentAmmo,
+		CurrentReserveAmmo
+	);
+}
+
+bool AWeaponBase::IsReloading() const
+{
+	return bIsReloading;
+}
+
 bool AWeaponBase::EquipWeapon(ACharacter* NewOwner,USkeletalMeshComponent* AttachMesh,FName SocketName)
 {
 	// Ensure the character, mesh and attachment socket are valid.

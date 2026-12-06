@@ -81,17 +81,24 @@ void AZombieSurvivalFYPCharacter::SetupPlayerInputComponent(UInputComponent* Pla
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AZombieSurvivalFYPCharacter::LookInput);
 		EnhancedInputComponent->BindAction(MouseLookAction, ETriggerEvent::Triggered, this, &AZombieSurvivalFYPCharacter::LookInput);
 		
-		// Bind weapon firing to the fire input action.
+		// Firing
 		if (WeaponFireAction)
 		{
-			EnhancedInputComponent->BindAction(WeaponFireAction, ETriggerEvent::Started, this, &AZombieSurvivalFYPCharacter::FireWeapon
+			EnhancedInputComponent->BindAction(WeaponFireAction,ETriggerEvent::Started,this,&AZombieSurvivalFYPCharacter::FireWeapon
+			);
+		}
+
+		// Reloading
+		if (WeaponReloadAction)
+		{
+			EnhancedInputComponent->BindAction(WeaponReloadAction,ETriggerEvent::Started,this,&AZombieSurvivalFYPCharacter::ReloadWeapon
 			);
 		}
 	}
 	else
-	{
-		UE_LOG(LogZombieSurvivalFYP, Error, TEXT("'%s' Failed to find an Enhanced Input Component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
-	}
+		{
+			UE_LOG(LogZombieSurvivalFYP, Error, TEXT("'%s' Failed to find an Enhanced Input Component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
+		}
 }
 
 
@@ -332,6 +339,18 @@ void AZombieSurvivalFYPCharacter::FireWeapon()
 
 	// Request the equipped weapon to fire.
 	EquippedWeapon->Fire(TraceStart, TraceDirection);
+}
+
+void AZombieSurvivalFYPCharacter::ReloadWeapon()
+{
+	// Ensure the player has a valid equipped weapon.
+	if (!IsValid(EquippedWeapon))
+	{
+		return;
+	}
+
+	// Request the equipped weapon to reload.
+	EquippedWeapon->Reload();
 }
 
 	// Removes the equipped weapon when the player character

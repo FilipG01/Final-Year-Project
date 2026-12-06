@@ -64,6 +64,10 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* WeaponFireAction;
 
+	// Input action used to reload the equipped weapon.
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* WeaponReloadAction;
+	
 	//Default movement speed in centimetres per second
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement|Sprinting")
 	float WalkSpeed = 400.0f;
@@ -136,6 +140,9 @@ protected:
 	
 	// Requests the currently equipped weapon to fire.
 	void FireWeapon();
+	
+	// Requests the currently equipped weapon to reload.
+	void ReloadWeapon();
 	
 public:
 	AZombieSurvivalFYPCharacter();
