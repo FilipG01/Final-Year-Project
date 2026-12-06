@@ -80,6 +80,13 @@ void AZombieSurvivalFYPCharacter::SetupPlayerInputComponent(UInputComponent* Pla
 		// Looking/Aiming
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AZombieSurvivalFYPCharacter::LookInput);
 		EnhancedInputComponent->BindAction(MouseLookAction, ETriggerEvent::Triggered, this, &AZombieSurvivalFYPCharacter::LookInput);
+		
+		// Bind weapon firing to the fire input action.
+		if (WeaponFireAction)
+		{
+			EnhancedInputComponent->BindAction(WeaponFireAction, ETriggerEvent::Started, this, &AZombieSurvivalFYPCharacter::FireWeapon
+			);
+		}
 	}
 	else
 	{
@@ -300,6 +307,31 @@ void AZombieSurvivalFYPCharacter::EquipDefaultWeapon()
 
 		UE_LOG(LogTemp, Warning, TEXT("Failed to equip default weapon."));
 	}
+}
+
+void AZombieSurvivalFYPCharacter::FireWeapon()
+{
+	// Ensure the player has a valid equipped weapon.
+	if (!IsValid(EquippedWeapon))
+	{
+		return;
+	}
+
+	// Retrieve the player's first-person camera.
+	UCameraComponent* Camera = GetFirstPersonCameraComponent();
+
+	if (!IsValid(Camera))
+	{
+		return;
+	}
+
+	// Retrieve the player's current viewing position and direction.
+	const FVector TraceStart = Camera->GetComponentLocation();
+
+	const FVector TraceDirection = Camera->GetForwardVector();
+
+	// Request the equipped weapon to fire.
+	EquippedWeapon->Fire(TraceStart, TraceDirection);
 }
 
 	// Removes the equipped weapon when the player character

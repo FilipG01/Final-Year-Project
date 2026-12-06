@@ -125,7 +125,14 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon|State")
     bool bIsFiring = false;
+    
+    // Firing
 
+    // Time at which the weapon last successfully fired.
+    float LastFireTime = -1.0f;
+
+    // Checks whether the weapon is currently able to fire.
+    bool CanFire() const;
 
     // Init
 
@@ -150,4 +157,8 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Weapon")
     float GetFireInterval() const;
+    
+    // Attempts to fire the weapon using the player's viewing direction.
+    // Returns true if a shot was successfully fired.
+    virtual bool Fire(const FVector& TraceStart, const FVector& TraceDirection);
 };

@@ -6,6 +6,8 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "GameFramework/Character.h"
+#include "Engine/World.h"
+#include "DrawDebugHelpers.h"
 
 AWeaponBase::AWeaponBase()
 {
@@ -81,6 +83,129 @@ float AWeaponBase::GetFireInterval() const
 
 	// Convert rounds per minute into seconds between shots for easier balancing later.
 	return 60.0f / FireRate;
+}
+
+bool AWeaponBase::CanFire() const
+{
+	// Prevent firing if the weapon is not equipped, is reloading or has no ammunition.
+	if (!bIsEquipped || bIsReloading || CurrentAmmo <= 0)
+	{
+		return false;
+	}
+
+	// Prevent firing with an invalid fire rate or world.
+	if (FireRate <= 0.0f || !GetWorld())
+	{
+		return false;
+	}
+
+	// Allow the first shot immediately.
+	if (LastFireTime < 0.0f)
+	{
+		return true;
+	}
+
+	// Calculate the time elapsed since the previous shot.
+	const float CurrentTime = GetWorld()->GetTimeSeconds();
+
+	const float TimeSinceLastShot = CurrentTime - LastFireTime;
+
+	// Only allow firing if the required interval has passed.
+	return TimeSinceLastShot >= GetFireInterval();
+}
+
+bool AWeaponBase::Fire(const FVector& TraceStart,
+                       const FVector& TraceDirection)
+{
+    // Check whether the weapon is allowed to fire.
+    if (!CanFire())
+    {
+        return false;
+    }
+
+    // Calculate the endpoint using the weapon's maximum range.
+    const FVector TraceEnd =
+        TraceStart + (TraceDirection.GetSafeNormal() * WeaponRange);
+
+    // Stores information about any object hit by the trace.
+    FHitResult HitResult;
+
+    // Configure the trace to ignore the weapon and its owner.
+    FCollisionQueryParams TraceParams;
+
+    TraceParams.AddIgnoredActor(this);
+    TraceParams.AddIgnoredActor(GetOwner());
+
+    // Perform the hitscan line trace.
+    const bool bHit = GetWorld()->LineTraceSingleByChannel(
+        HitResult,
+        TraceStart,
+        TraceEnd,
+        ECC_Visibility,
+        TraceParams
+    );
+
+    // Consume one round from the magazine.
+    CurrentAmmo--;
+
+    // Record the time of the successful shot.
+    LastFireTime = GetWorld()->GetTimeSeconds();
+
+    // Temporary debug visualisation.
+    if (bHit)
+    {
+        DrawDebugLine(
+            GetWorld(),
+            TraceStart,
+            HitResult.ImpactPoint,
+            FColor::Green,
+            false,
+            1.0f
+        );
+
+        DrawDebugSphere(
+            GetWorld(),
+            HitResult.ImpactPoint,
+            5.0f,
+            12,
+            FColor::Red,
+            false,
+            1.0f
+        );
+
+        if (IsValid(HitResult.GetActor()))
+        {
+            UE_LOG(
+                LogTemp,
+                Log,
+                TEXT("Hit actor: %s"),
+                *HitResult.GetActor()->GetName()
+            );
+        }
+    }
+    else
+    {
+        DrawDebugLine(
+            GetWorld(),
+            TraceStart,
+            TraceEnd,
+            FColor::Red,
+            false,
+            1.0f
+        );
+    }
+
+    // Display remaining ammunition for testing.
+    UE_LOG(
+        LogTemp,
+        Log,
+        TEXT("%s fired. Ammo: %d / %d"),
+        *WeaponName.ToString(),
+        CurrentAmmo,
+        CurrentReserveAmmo
+    );
+
+    return true;
 }
 
 bool AWeaponBase::EquipWeapon(ACharacter* NewOwner,USkeletalMeshComponent* AttachMesh,FName SocketName)

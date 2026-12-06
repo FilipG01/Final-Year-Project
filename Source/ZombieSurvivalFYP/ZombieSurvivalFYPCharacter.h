@@ -59,6 +59,10 @@ protected:
 	//Input action used to start and stop sprinting
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* SprintAction;
+	
+	// Input action used to fire the equipped weapon.
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* WeaponFireAction;
 
 	//Default movement speed in centimetres per second
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Movement|Sprinting")
@@ -129,6 +133,10 @@ protected:
 
 	// Cleans up the equipped weapon when the character is removed.
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	
+	// Requests the currently equipped weapon to fire.
+	void FireWeapon();
+	
 public:
 	AZombieSurvivalFYPCharacter();
 	
