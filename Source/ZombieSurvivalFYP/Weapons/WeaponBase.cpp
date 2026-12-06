@@ -1,3 +1,7 @@
+/*
+ * Declares and defines all default attributes for all weapon categories
+ */
+
 #include "WeaponBase.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/SceneComponent.h"

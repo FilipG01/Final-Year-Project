@@ -1,3 +1,7 @@
+/*
+* Abstract weapon superclass that defines attributes inherited by all weapons
+ */
+
 #pragma once
 
 #include "CoreMinimal.h"
