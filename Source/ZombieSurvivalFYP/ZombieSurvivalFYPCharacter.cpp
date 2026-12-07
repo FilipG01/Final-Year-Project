@@ -366,3 +366,34 @@ void AZombieSurvivalFYPCharacter::ReloadWeapon()
 
 		Super::EndPlay(EndPlayReason);
 	}
+
+float AZombieSurvivalFYPCharacter::GetCurrentStamina() const
+{
+	return CurrentStamina;
+}
+
+float AZombieSurvivalFYPCharacter::GetMaxStamina() const
+{
+	return MaxStamina;
+}
+
+float AZombieSurvivalFYPCharacter::GetStaminaPercent() const
+{
+	// Prevent division by zero.
+	if (MaxStamina <= 0.0f)
+	{
+		return 0.0f;
+	}
+
+	// Convert stamina into a value between 0 and 1.
+	return FMath::Clamp(
+		CurrentStamina / MaxStamina,
+		0.0f,
+		1.0f
+	);
+}
+
+bool AZombieSurvivalFYPCharacter::IsExhausted() const
+{
+	return bIsExhausted;
+}

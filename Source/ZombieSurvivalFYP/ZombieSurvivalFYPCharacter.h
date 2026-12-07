@@ -151,6 +151,22 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Weapons")
 	AWeaponBase* GetEquippedWeapon() const;
 	
+	// Returns the player's current stamina.
+	UFUNCTION(BlueprintPure, Category = "Stamina")
+	float GetCurrentStamina() const;
+
+	// Returns the player's maximum stamina.
+	UFUNCTION(BlueprintPure, Category = "Stamina")
+	float GetMaxStamina() const;
+
+	// Returns stamina as a percentage between 0 and 1 for HUD render.
+	UFUNCTION(BlueprintPure, Category = "Stamina")
+	float GetStaminaPercent() const;
+
+	// Returns whether the player is currently exhausted.
+	UFUNCTION(BlueprintPure, Category = "Stamina")
+	bool IsExhausted() const;
+	
 protected:
 
 	/** Called from Input Actions for movement input */
