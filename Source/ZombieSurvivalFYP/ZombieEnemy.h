@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Engine/DamageEvents.h"
+#include "TimerManager.h"
 #include "ZombieEnemy.generated.h"
 
 class AZombieEnemy;
@@ -24,6 +25,26 @@ public:
 	// Receives damage through Unreal Engine's damage framework.
 	virtual float TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser
 	) override;
+	
+	// Broadcast when the zombie is legitimately killed.
+	UPROPERTY(BlueprintAssignable, Category = "Enemy|Death")
+	FOnZombieDeath OnZombieDeath;
+	
+	// Returns the zombie's current health.
+	UFUNCTION(BlueprintPure, Category = "Enemy|Health")
+	float GetCurrentHealth() const;
+
+	// Returns the zombie's maximum health.
+	UFUNCTION(BlueprintPure, Category = "Enemy|Health")
+	float GetMaxHealth() const;
+
+	// Returns health as a value between 0 and 1.
+	UFUNCTION(BlueprintPure, Category = "Enemy|Health")
+	float GetHealthPercent() const;
+
+	// Returns whether the zombie has been defeated.
+	UFUNCTION(BlueprintPure, Category = "Enemy|Death")
+	bool IsDead() const;
 	
 protected:
 	//Called when the game starts or when spawned
@@ -68,15 +89,8 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy|Death")
 	bool bIsDead = false;
 
-	// Duration before the defeated zombie is removed.
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy|Death", meta = (ClampMin = "0.1")) 
-	float DeathSequenceDuration = 1.0f;
-
 	// Handles the gameplay consequences of enemy death.
 	void Die();
-
-	// Allows visual death behaviour to be defined in Blueprint.
-	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy|Death") void PlayDeathSequence();
 	
 public:	
 	//Called every frame, unused

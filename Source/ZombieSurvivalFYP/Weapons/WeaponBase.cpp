@@ -8,6 +8,8 @@
 #include "GameFramework/Character.h"
 #include "Engine/World.h"
 #include "DrawDebugHelpers.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/DamageType.h"
 
 AWeaponBase::AWeaponBase()
 {
@@ -173,15 +175,22 @@ bool AWeaponBase::Fire(const FVector& TraceStart,
             1.0f
         );
 
-        if (IsValid(HitResult.GetActor()))
-        {
-            UE_LOG(
-                LogTemp,
-                Log,
-                TEXT("Hit actor: %s"),
-                *HitResult.GetActor()->GetName()
-            );
-        }
+    	// Retrieve the actor hit by the weapon's line trace.
+    	AActor* HitActor = HitResult.GetActor();
+
+    	if (IsValid(HitActor))
+    	{
+    		// Apply the weapon's configured damage to the hit actor.
+    		UGameplayStatics::ApplyPointDamage(
+				HitActor,
+				BaseDamage,
+				TraceDirection.GetSafeNormal(),
+				HitResult,
+				GetInstigatorController(),
+				this,
+				UDamageType::StaticClass()
+			);
+    	}
     }
     else
     {

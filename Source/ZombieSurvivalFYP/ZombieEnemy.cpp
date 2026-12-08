@@ -3,8 +3,6 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "TimerManager.h"
-#include "Components/CapsuleComponent.h"
-#include "GameFramework/DamageType.h"
 
 //Find players current location and store the reference
 void AZombieEnemy::FindPlayer()
@@ -146,4 +144,85 @@ float AZombieEnemy::TakeDamage(
 	}
 
 	return DamageReceived;
+}
+
+void AZombieEnemy::Die()
+{
+	// Prevent the zombie from being killed multiple times.
+	if (bIsDead)
+	{
+		return;
+	}
+
+	// Update the enemy's gameplay state.
+	bIsDead = true;
+	CurrentHealth = 0.0f;
+
+	// Prevent further damage from being applied.
+	SetCanBeDamaged(false);
+
+	// Stop the repeating enemy pursuit timer.
+	GetWorldTimerManager().ClearTimer(BehaviourTimerHandle);
+
+	// Cancel the current AI movement request.
+	if (AAIController* AIController =
+		Cast<AAIController>(GetController()))
+	{
+		AIController->StopMovement();
+	}
+
+	// Stop enemy movement.
+	GetCharacterMovement()->StopMovementImmediately();
+	GetCharacterMovement()->DisableMovement();
+
+	// Remove enemy collision.
+	SetActorEnableCollision(false);
+
+	// Clear the reference to the player.
+	TargetPlayer = nullptr;
+
+	// Temporary output for death testing.
+	UE_LOG(
+		LogTemp,
+		Log,
+		TEXT("%s has been killed."),
+		*GetName()
+	);
+
+	// Notify subscribed gameplay systems of the kill.
+	OnZombieDeath.Broadcast(this);
+
+	// Remove the defeated zombie from the game world.
+	Destroy();
+}
+
+float AZombieEnemy::GetCurrentHealth() const
+{
+	return CurrentHealth;
+}
+
+float AZombieEnemy::GetMaxHealth() const
+{
+	return MaxHealth;
+}
+
+float AZombieEnemy::GetHealthPercent() const
+{
+	// Prevent division by zero.
+	if (MaxHealth <= 0.0f)
+	{
+		return 0.0f;
+	}
+
+	// Convert health into a value between 0 and 1.
+	return FMath::Clamp(
+		CurrentHealth / MaxHealth,
+		0.0f,
+		1.0f
+	);
+}
+
+bool AZombieEnemy::IsDead() const
+{
+	return bIsDead;
 }
