@@ -32,4 +32,25 @@ protected:
 	// Stores the current state of the round-based gameplay loop.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Round|State")
 	ERoundState CurrentRoundState = ERoundState::Initialising;
+	
+	// Round config
+
+	// Number of zombies required to complete the first round.
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Round|Configuration", meta = (ClampMin = "1"))
+	int32 StartingZombieCount = 6;
+
+	// Round progression
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Round|Progression")
+	int32 CurrentRound = 0;
+
+	// Total number of zombies required to complete the current round.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Round|Progression")
+	int32 TotalEnemiesForRound = 0;
+
+	// Number of zombies defeated during the current round.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Round|Progression")
+	int32 EnemiesKilled = 0;
+	
+	void StartRound();
 };
