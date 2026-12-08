@@ -4,6 +4,8 @@
 #include "GameFramework/Actor.h"
 #include "RoundManager.generated.h"
 
+class AZombieEnemy;
+
 // Defines the possible states of the round-based gameplay loop.
 UENUM(BlueprintType)
 enum class ERoundState : uint8
@@ -24,6 +26,10 @@ public:
 	// Sets the default properties of the round manager.
 	ARoundManager();
 
+	// Registers a zombie as belonging to the current round.
+	UFUNCTION(BlueprintCallable, Category = "Round|Enemies")
+	void RegisterEnemy(AZombieEnemy* Enemy);
+	
 protected:
 
 	// Called when the game starts.
@@ -51,6 +57,13 @@ protected:
 	// Number of zombies defeated during the current round.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Round|Progression")
 	int32 EnemiesKilled = 0;
+	
+	// Stores the living zombies registered with the round manager.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Round|Enemies")
+	TArray<AZombieEnemy*> RegisteredEnemies;
+	
+	UFUNCTION()
+	void OnEnemyKilled(AZombieEnemy* DeadZombie);
 	
 	void StartRound();
 };

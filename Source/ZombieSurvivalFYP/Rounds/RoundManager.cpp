@@ -1,4 +1,5 @@
 #include "RoundManager.h"
+#include "ZombieEnemy.h"
 
 // Sets the default properties of the round manager.
 ARoundManager::ARoundManager()
@@ -46,13 +47,47 @@ void ARoundManager::StartRound()
 
 	// Mark the round as active.
 	CurrentRoundState = ERoundState::RoundActive;
+}
 
-	// Temporary output for round initialisation testing.
-	UE_LOG(
-		LogTemp,
-		Log,
-		TEXT("Round %d started. Zombies required: %d"),
-		CurrentRound,
-		TotalEnemiesForRound
+void ARoundManager::RegisterEnemy(AZombieEnemy* Enemy)
+{
+	// Only register enemies during an active round.
+	if (CurrentRoundState != ERoundState::RoundActive)
+	{
+		return;
+	}
+
+	// Prevent invalid, dead or already registered enemies from being added to the collection.
+	if (!IsValid(Enemy) || Enemy->IsDead() ||
+		RegisteredEnemies.Contains(Enemy))
+	{
+		return;
+	}
+	
+	RegisteredEnemies.Add(Enemy);
+
+	// Subscribe to the enemy's death event.
+	Enemy->OnZombieDeath.AddUniqueDynamic(
+		this,
+		&ARoundManager::OnEnemyKilled
 	);
+}
+
+void ARoundManager::OnEnemyKilled(AZombieEnemy* DeadZombie)
+{
+	// Only process kills during an active round.
+	if (CurrentRoundState != ERoundState::RoundActive)
+	{
+		return;
+	}
+
+	// Ensure the zombie belongs to the current round.
+	if (!RegisteredEnemies.Contains(DeadZombie))
+	{
+		return;
+	}
+	
+	RegisteredEnemies.Remove(DeadZombie);
+	
+	EnemiesKilled++;
 }
